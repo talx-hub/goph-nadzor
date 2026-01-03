@@ -20,7 +20,7 @@ create-topics:
 	docker exec -it kafka-kraft-0 \
 		/opt/kafka/bin/kafka-topics.sh \
 			--create \
-			--topic users.blocked \
+			--topic users_blocked \
 			--bootstrap-server localhost:9092 \
 			--partitions 3 \
 			--replication-factor 2 \
@@ -29,7 +29,7 @@ create-topics:
 	docker exec -it kafka-kraft-0 \
 		/opt/kafka/bin/kafka-topics.sh \
 			--create \
-			--topic messages.filtered \
+			--topic messages_filtered \
 			--bootstrap-server localhost:9092 \
 			--partitions 3 \
 			--replication-factor 2 \
