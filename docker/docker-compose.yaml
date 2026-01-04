@@ -41,6 +41,11 @@ services:
         1@kafka-1:9093,
         2@kafka-2:9093
       KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+    healthcheck:
+      test: [ "CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:9092" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - kafka-0-data:/var/lib/kafka/data
     networks:
@@ -51,6 +56,11 @@ services:
     container_name: kafka-kraft-1
     ports:
       - "9095:9095"
+    healthcheck:
+      test: [ "CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:9092" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -84,6 +94,11 @@ services:
     container_name: kafka-kraft-2
     ports:
       - "9096:9096"
+    healthcheck:
+      test: [ "CMD", "/opt/kafka/bin/kafka-broker-api-versions.sh", "--bootstrap-server", "localhost:9092" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     environment:
       KAFKA_NODE_ID: 2
       KAFKA_PROCESS_ROLES: broker,controller
@@ -123,7 +138,32 @@ services:
       - "8083:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: goph-nadzor
-      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka0:9092
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka-0:9092
+    networks:
+      - main-net
+
+  kafka-init-topics:
+    image: confluentinc/cp-kafka:7.8.0
+    depends_on:
+      kafka-0:
+        condition: service_healthy
+    command: "bash -c 'echo Waiting for Kafka to be ready... && \
+               cub kafka-ready -b kafka-0:9092 1 30 && \
+               kafka-topics --create  --if-not-exists --topic messages \
+                   --bootstrap-server kafka-0:9092 \
+                   --partitions 3 \
+                   --replication-factor 2 \
+                   --config min.insync.replicas=2 && \
+               kafka-topics --create  --if-not-exists --topic messages_filtered \
+                   --bootstrap-server kafka-0:9092 \
+                   --partitions 3 \
+                   --replication-factor 2 \
+                   --config min.insync.replicas=2 && \
+               kafka-topics --create  --if-not-exists --topic users_blocked \
+                   --bootstrap-server kafka-0:9092 \
+                   --partitions 3 \
+                   --replication-factor 2 \
+                   --config min.insync.replicas=2'"
     networks:
       - main-net
 

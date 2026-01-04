@@ -1,6 +1,6 @@
 FROM golang:1.25-bookworm AS builder
 
-RUN apt update && apt install -y \
+RUN apt-get update && apt-get install -y \
     build-essential \
     pkg-config \
     librdkafka-dev \
@@ -26,7 +26,7 @@ RUN go build \
 
 FROM debian:bookworm-slim
 
-RUN apt update && apt install -y \
+RUN apt-get update && apt-get install -y \
     librdkafka1 \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
