@@ -1,0 +1,35 @@
+edition = "2023";
+
+package gophnadzor.v1.events;
+option go_package = "github.com/talx-hub/goph-nadzor/internal/gen/v1/events;eventsv1";
+
+import "google/protobuf/timestamp.proto";
+
+message MessageSent {
+  string user_id = 1;
+  string recipient_id = 2;
+  google.protobuf.Timestamp created_at = 3;
+  string text = 4;
+}
+
+message UserBlocked {
+  string user_id = 1;
+  string blocked_by_id = 2;
+  google.protobuf.Timestamp blocked_at = 3;
+}
+
+message UserUnblocked {
+  string user_id = 1;
+  string unblocked_by = 2;
+  google.protobuf.Timestamp unblocked_at = 3;
+}
+
+message WordCensored {
+  string word = 1;
+  google.protobuf.Timestamp censored_at = 2;
+}
+
+message WordUncensored {
+  string word = 1;
+  google.protobuf.Timestamp uncensored_at = 2;
+}
