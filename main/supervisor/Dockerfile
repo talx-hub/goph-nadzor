@@ -6,23 +6,14 @@ RUN apt-get update && apt-get install -y \
     librdkafka-dev \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /out
+WORKDIR /app
 
-COPY go.mod ./
+COPY go.mod go.sum ./
 RUN go mod download
 
 COPY . .
 
-ENV CGO_ENABLED = 1
-ARG VERSION
-ARG APP_NAME
-
-RUN go build \
-    -ldflags "\
-    -X github.com/talx-hub/goph-nadzor/internal/buildinfo.VERSION=${VERSION} \
-    -X github.com/talx-hub/goph-nadzor/internal/buildinfo.APP_NAME=${APP_NAME}" \
-    -o app ./main
-
+RUN go build -o app ./main/supervisor/main.go
 
 FROM debian:bookworm-slim
 
@@ -32,6 +23,6 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY --from=builder /out/app ./
+COPY --from=builder /app/app ./
 
 ENTRYPOINT ["./app"]

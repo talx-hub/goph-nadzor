@@ -1,15 +1,59 @@
 services:
-  app:
+  nadzor:
     build:
       context: ..
       args:
         APP_NAME: goph-nadzor
         VERSION: 0.0.1
       dockerfile: main/supervisor/Dockerfile
+    depends_on:
+        kafka-0:
+          condition: service_healthy
+        kafka-init-topics:
+          condition: service_completed_successfully
     command:
-      - "sh"
-      - "-c"
-      - "./app --brokers kafka-0:9092"
+      - "--brokers"
+      - "kafka-0:9092"
+    networks:
+      - main-net
+
+  agent:
+    build:
+      context: ..
+      args:
+        APP_NAME: goph-nadzor-agent
+        VERSION: 0.0.1
+      dockerfile: main/agent/Dockerfile
+    depends_on:
+      kafka-0:
+        condition: service_healthy
+      schema-registry:
+        condition: service_started
+    command:
+      - "--brokers"
+      - "kafka-0:9092"
+    ports:
+      - "8080:8080"
+    networks:
+      - main-net
+
+  consumer:
+    build:
+      context: ..
+      args:
+        APP_NAME: goph-nadzor-consumer
+        VERSION: 0.0.1
+      dockerfile: main/consumer/Dockerfile
+    depends_on:
+        kafka-0:
+          condition: service_healthy
+        nadzor:
+          condition: service_started
+        schema-registry:
+          condition: service_started
+    command:
+      - "--brokers"
+      - "kafka-0:9092"
     networks:
       - main-net
 
@@ -177,6 +221,22 @@ services:
     networks:
       - main-net
 
+  schema-registry:
+    image: confluentinc/cp-schema-registry:7.9.5
+    depends_on:
+      - kafka-0
+      - kafka-1
+      - kafka-2
+    environment:
+      SCHEMA_REGISTRY_HOST_NAME: schema-registry
+      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka-0:9092,kafka-1:9092,kafka-2:9092
+      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
+    ports:
+      - "8082:8081"
+    networks:
+      - main-net
+
+
 volumes:
   kafka-0-data:
     name: kafka-data-kraft-0
@@ -184,7 +244,6 @@ volumes:
     name: kafka-data-kraft-1
   kafka-2-data:
     name: kafka-data-kraft-2
-
 
 networks:
   main-net:
