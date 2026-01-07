@@ -1,5 +1,7 @@
 services:
   nadzor:
+    container_name:
+      nadzor
     build:
       context: ..
       args:
@@ -18,6 +20,8 @@ services:
       - main-net
 
   agent:
+    container_name:
+      agent
     build:
       context: ..
       args:
@@ -38,6 +42,8 @@ services:
       - main-net
 
   consumer:
+    container_name:
+      consumer
     build:
       context: ..
       args:
@@ -220,22 +226,6 @@ services:
                     --config min.insync.replicas=2'"
     networks:
       - main-net
-
-  schema-registry:
-    image: confluentinc/cp-schema-registry:7.9.5
-    depends_on:
-      - kafka-0
-      - kafka-1
-      - kafka-2
-    environment:
-      SCHEMA_REGISTRY_HOST_NAME: schema-registry
-      SCHEMA_REGISTRY_KAFKASTORE_BOOTSTRAP_SERVERS: kafka-0:9092,kafka-1:9092,kafka-2:9092
-      SCHEMA_REGISTRY_LISTENERS: http://0.0.0.0:8081
-    ports:
-      - "8082:8081"
-    networks:
-      - main-net
-
 
 volumes:
   kafka-0-data:
