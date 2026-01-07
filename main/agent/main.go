@@ -136,6 +136,54 @@ func main() {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
+	r.POST("/word/censor", func(c *gin.Context) {
+		raw, err := io.ReadAll(c.Request.Body)
+		if err != nil {
+			log.Error(c, "failed to read request body", err)
+			c.JSON(500, gin.H{"status": "error"})
+			return
+		}
+		defer func() {
+			if err := c.Request.Body.Close(); err != nil {
+				log.Error(c, "failed to close request body", err)
+			}
+		}()
+
+		var msg model.CensorWord
+		if err := json.Unmarshal(raw, &msg); err != nil {
+			log.Error(c, "failed to unmarshal message", err)
+			c.JSON(500, gin.H{"status": "error"})
+			return
+		}
+
+		we, err := newEmitter[*eventsv1.CensorWord](
+			cfg,
+			constant.TopicWordsCensored,
+			func() *eventsv1.CensorWord { return &eventsv1.CensorWord{} },
+		)
+		if err != nil {
+			log.Error(c, "failed to create ban emitter", err)
+			c.JSON(500, gin.H{"status": "error"})
+			return
+		}
+		defer func() {
+			if err := we.Close(); err != nil {
+				log.Error(c, "failed to close message emitter", err)
+			}
+		}()
+
+		ctx, cancel := context.WithTimeout(c, 10*time.Second)
+		defer cancel()
+		err = we.Emit(ctx, mapper.CensorWordToProto(&msg))
+		if err != nil {
+			log.Error(c, "failed to emit message", err)
+			c.JSON(500, gin.H{"status": "error"})
+			return
+		}
+
+		c.JSON(200, gin.H{"status": "ok"})
+	})
+
 	r.Run(":8080")
 }
 
@@ -185,14 +233,18 @@ func (e *Emitter[T]) Close() error {
 func (e *Emitter[T]) Emit(ctx context.Context, msg any) error {
 	var promise *goka.Promise
 	var err error
+	var key string
 	switch v := msg.(type) {
 	case *eventsv1.SendMessage:
-		key := v.RecipientId
-		promise, err = e.emitter.Emit(*key, msg)
+		key = v.GetRecipientId()
 	case *eventsv1.BlockUser:
-		key := v.BlockedById
-		promise, err = e.emitter.Emit(*key, msg)
+		key = v.GetBlockedById()
+	case *eventsv1.CensorWord:
+		key = constant.GlobalKeyWordsCensored
+	default:
+		return fmt.Errorf("unknown message type: %T", msg)
 	}
+	promise, err = e.emitter.Emit(key, msg)
 	if err != nil {
 		return fmt.Errorf("failed to emit message: %w", err)
 	}

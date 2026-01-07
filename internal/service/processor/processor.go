@@ -251,9 +251,9 @@ func NewCensor(cfg *config.Config, log *logger.Logger) (*goka.Processor, error) 
 		emit := func(msg *eventsv1.SendMessage) {
 			g.Emit(constant.TopicMessagesCensored, g.Key(), msg)
 			log.Info(ctx, "message processed",
-				slog.String("sender", message.GetUserId()),
-				slog.String("recipient", message.GetRecipientId()),
-				slog.String("text", message.GetText()),
+				slog.String("sender", msg.GetUserId()),
+				slog.String("recipient", msg.GetRecipientId()),
+				slog.String("censored_text", msg.GetText()),
 			)
 		}
 
@@ -282,16 +282,12 @@ func NewCensor(cfg *config.Config, log *logger.Logger) (*goka.Processor, error) 
 				censoredWords = append(censoredWords, word)
 				continue
 			}
-			censoredWords = append(censoredWords, strings.Repeat("*", len(word)))
+			censoredWords = append(
+				censoredWords, strings.Repeat("*", len([]rune(word))))
 		}
 		censoredText := strings.Join(censoredWords, " ")
 		m.Text = censoredText
 
-		log.Info(ctx, "message processed",
-			slog.String("sender", message.GetUserId()),
-			slog.String("recipient", message.GetRecipientId()),
-			slog.String("censored_text", m.Text),
-		)
 		emit(mapper.SendMessageToProto(m))
 	}
 
