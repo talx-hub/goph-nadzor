@@ -32,3 +32,9 @@ func (l *Logger) Info(ctx context.Context, msg string, args ...slog.Attr) {
 func (l *Logger) Debug(ctx context.Context, msg string, args ...slog.Attr) {
 	l.LogAttrs(ctx, slog.LevelDebug, msg, args...)
 }
+
+func (l *Logger) With(args ...any) *Logger {
+	return &Logger{
+		l.Logger.With(args...),
+	}
+}

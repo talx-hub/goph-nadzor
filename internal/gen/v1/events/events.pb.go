@@ -22,7 +22,7 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-type MessageSent struct {
+type SendMessage struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        *string                `protobuf:"bytes,1,opt,name=user_id,json=userId" json:"user_id,omitempty"`
 	RecipientId   *string                `protobuf:"bytes,2,opt,name=recipient_id,json=recipientId" json:"recipient_id,omitempty"`
@@ -32,20 +32,20 @@ type MessageSent struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *MessageSent) Reset() {
-	*x = MessageSent{}
+func (x *SendMessage) Reset() {
+	*x = SendMessage{}
 	mi := &file_proto_v1_events_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *MessageSent) String() string {
+func (x *SendMessage) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*MessageSent) ProtoMessage() {}
+func (*SendMessage) ProtoMessage() {}
 
-func (x *MessageSent) ProtoReflect() protoreflect.Message {
+func (x *SendMessage) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_v1_events_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -57,40 +57,40 @@ func (x *MessageSent) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use MessageSent.ProtoReflect.Descriptor instead.
-func (*MessageSent) Descriptor() ([]byte, []int) {
+// Deprecated: Use SendMessage.ProtoReflect.Descriptor instead.
+func (*SendMessage) Descriptor() ([]byte, []int) {
 	return file_proto_v1_events_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *MessageSent) GetUserId() string {
+func (x *SendMessage) GetUserId() string {
 	if x != nil && x.UserId != nil {
 		return *x.UserId
 	}
 	return ""
 }
 
-func (x *MessageSent) GetRecipientId() string {
+func (x *SendMessage) GetRecipientId() string {
 	if x != nil && x.RecipientId != nil {
 		return *x.RecipientId
 	}
 	return ""
 }
 
-func (x *MessageSent) GetCreatedAt() *timestamppb.Timestamp {
+func (x *SendMessage) GetCreatedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreatedAt
 	}
 	return nil
 }
 
-func (x *MessageSent) GetText() string {
+func (x *SendMessage) GetText() string {
 	if x != nil && x.Text != nil {
 		return *x.Text
 	}
 	return ""
 }
 
-type UserBlocked struct {
+type BlockUser struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	UserId        *string                `protobuf:"bytes,1,opt,name=user_id,json=userId" json:"user_id,omitempty"`
 	BlockedById   *string                `protobuf:"bytes,2,opt,name=blocked_by_id,json=blockedById" json:"blocked_by_id,omitempty"`
@@ -99,20 +99,20 @@ type UserBlocked struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UserBlocked) Reset() {
-	*x = UserBlocked{}
+func (x *BlockUser) Reset() {
+	*x = BlockUser{}
 	mi := &file_proto_v1_events_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UserBlocked) String() string {
+func (x *BlockUser) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UserBlocked) ProtoMessage() {}
+func (*BlockUser) ProtoMessage() {}
 
-func (x *UserBlocked) ProtoReflect() protoreflect.Message {
+func (x *BlockUser) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_v1_events_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -124,26 +124,26 @@ func (x *UserBlocked) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UserBlocked.ProtoReflect.Descriptor instead.
-func (*UserBlocked) Descriptor() ([]byte, []int) {
+// Deprecated: Use BlockUser.ProtoReflect.Descriptor instead.
+func (*BlockUser) Descriptor() ([]byte, []int) {
 	return file_proto_v1_events_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *UserBlocked) GetUserId() string {
+func (x *BlockUser) GetUserId() string {
 	if x != nil && x.UserId != nil {
 		return *x.UserId
 	}
 	return ""
 }
 
-func (x *UserBlocked) GetBlockedById() string {
+func (x *BlockUser) GetBlockedById() string {
 	if x != nil && x.BlockedById != nil {
 		return *x.BlockedById
 	}
 	return ""
 }
 
-func (x *UserBlocked) GetBlockedAt() *timestamppb.Timestamp {
+func (x *BlockUser) GetBlockedAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.BlockedAt
 	}
@@ -210,7 +210,7 @@ func (x *UserUnblocked) GetUnblockedAt() *timestamppb.Timestamp {
 	return nil
 }
 
-type WordCensored struct {
+type CensorWord struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Word          *string                `protobuf:"bytes,1,opt,name=word" json:"word,omitempty"`
 	CensoredAt    *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=censored_at,json=censoredAt" json:"censored_at,omitempty"`
@@ -218,20 +218,20 @@ type WordCensored struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *WordCensored) Reset() {
-	*x = WordCensored{}
+func (x *CensorWord) Reset() {
+	*x = CensorWord{}
 	mi := &file_proto_v1_events_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *WordCensored) String() string {
+func (x *CensorWord) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*WordCensored) ProtoMessage() {}
+func (*CensorWord) ProtoMessage() {}
 
-func (x *WordCensored) ProtoReflect() protoreflect.Message {
+func (x *CensorWord) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_v1_events_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -243,73 +243,21 @@ func (x *WordCensored) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use WordCensored.ProtoReflect.Descriptor instead.
-func (*WordCensored) Descriptor() ([]byte, []int) {
+// Deprecated: Use CensorWord.ProtoReflect.Descriptor instead.
+func (*CensorWord) Descriptor() ([]byte, []int) {
 	return file_proto_v1_events_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *WordCensored) GetWord() string {
+func (x *CensorWord) GetWord() string {
 	if x != nil && x.Word != nil {
 		return *x.Word
 	}
 	return ""
 }
 
-func (x *WordCensored) GetCensoredAt() *timestamppb.Timestamp {
+func (x *CensorWord) GetCensoredAt() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CensoredAt
-	}
-	return nil
-}
-
-type WordUncensored struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Word          *string                `protobuf:"bytes,1,opt,name=word" json:"word,omitempty"`
-	UncensoredAt  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=uncensored_at,json=uncensoredAt" json:"uncensored_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *WordUncensored) Reset() {
-	*x = WordUncensored{}
-	mi := &file_proto_v1_events_proto_msgTypes[4]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *WordUncensored) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*WordUncensored) ProtoMessage() {}
-
-func (x *WordUncensored) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_v1_events_proto_msgTypes[4]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use WordUncensored.ProtoReflect.Descriptor instead.
-func (*WordUncensored) Descriptor() ([]byte, []int) {
-	return file_proto_v1_events_proto_rawDescGZIP(), []int{4}
-}
-
-func (x *WordUncensored) GetWord() string {
-	if x != nil && x.Word != nil {
-		return *x.Word
-	}
-	return ""
-}
-
-func (x *WordUncensored) GetUncensoredAt() *timestamppb.Timestamp {
-	if x != nil {
-		return x.UncensoredAt
 	}
 	return nil
 }
@@ -337,10 +285,7 @@ const file_proto_v1_events_proto_rawDesc = "" +
 	"\fWordCensored\x12\x12\n" +
 	"\x04word\x18\x01 \x01(\tR\x04word\x12;\n" +
 	"\vcensored_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"censoredAt\"e\n" +
-	"\x0eWordUncensored\x12\x12\n" +
-	"\x04word\x18\x01 \x01(\tR\x04word\x12?\n" +
-	"\runcensored_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\funcensoredAtBAZ?github.com/talx-hub/goph-nadzor/internal/gen/v1/events;eventsv1b\beditionsp\xe8\a"
+	"censoredAtBAZ?github.com/talx-hub/goph-nadzor/internal/gen/v1/events;eventsv1b\beditionsp\xe8\a"
 
 var (
 	file_proto_v1_events_proto_rawDescOnce sync.Once
@@ -354,26 +299,24 @@ func file_proto_v1_events_proto_rawDescGZIP() []byte {
 	return file_proto_v1_events_proto_rawDescData
 }
 
-var file_proto_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proto_v1_events_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
 var file_proto_v1_events_proto_goTypes = []any{
-	(*MessageSent)(nil),           // 0: gophnadzor.v1.events.MessageSent
-	(*UserBlocked)(nil),           // 1: gophnadzor.v1.events.UserBlocked
+	(*SendMessage)(nil),           // 0: gophnadzor.v1.events.SendMessage
+	(*BlockUser)(nil),             // 1: gophnadzor.v1.events.BlockUser
 	(*UserUnblocked)(nil),         // 2: gophnadzor.v1.events.UserUnblocked
-	(*WordCensored)(nil),          // 3: gophnadzor.v1.events.WordCensored
-	(*WordUncensored)(nil),        // 4: gophnadzor.v1.events.WordUncensored
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
+	(*CensorWord)(nil),            // 3: gophnadzor.v1.events.CensorWord
+	(*timestamppb.Timestamp)(nil), // 4: google.protobuf.Timestamp
 }
 var file_proto_v1_events_proto_depIdxs = []int32{
-	5, // 0: gophnadzor.v1.events.MessageSent.created_at:type_name -> google.protobuf.Timestamp
-	5, // 1: gophnadzor.v1.events.UserBlocked.blocked_at:type_name -> google.protobuf.Timestamp
-	5, // 2: gophnadzor.v1.events.UserUnblocked.unblocked_at:type_name -> google.protobuf.Timestamp
-	5, // 3: gophnadzor.v1.events.WordCensored.censored_at:type_name -> google.protobuf.Timestamp
-	5, // 4: gophnadzor.v1.events.WordUncensored.uncensored_at:type_name -> google.protobuf.Timestamp
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	4, // 0: gophnadzor.v1.events.SendMessage.created_at:type_name -> google.protobuf.Timestamp
+	4, // 1: gophnadzor.v1.events.BlockUser.blocked_at:type_name -> google.protobuf.Timestamp
+	4, // 2: gophnadzor.v1.events.UserUnblocked.unblocked_at:type_name -> google.protobuf.Timestamp
+	4, // 3: gophnadzor.v1.events.CensorWord.censored_at:type_name -> google.protobuf.Timestamp
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_proto_v1_events_proto_init() }
@@ -387,7 +330,7 @@ func file_proto_v1_events_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_v1_events_proto_rawDesc), len(file_proto_v1_events_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   4,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -5,7 +5,7 @@ services:
       args:
         APP_NAME: goph-nadzor
         VERSION: 0.0.1
-      dockerfile: main/Dockerfile
+      dockerfile: main/supervisor/Dockerfile
     command:
       - "sh"
       - "-c"
@@ -159,11 +159,21 @@ services:
                    --partitions 3 \
                    --replication-factor 2 \
                    --config min.insync.replicas=2 && \
+               kafka-topics --create  --if-not-exists --topic messages_censored \
+                   --bootstrap-server kafka-0:9092 \
+                   --partitions 3 \
+                   --replication-factor 2 \
+                   --config min.insync.replicas=2 && \
                kafka-topics --create  --if-not-exists --topic users_blocked \
                    --bootstrap-server kafka-0:9092 \
                    --partitions 3 \
                    --replication-factor 2 \
-                   --config min.insync.replicas=2'"
+                   --config min.insync.replicas=2 && \
+               kafka-topics --create  --if-not-exists --topic words_censored \
+                    --bootstrap-server kafka-0:9092 \
+                    --partitions 3 \
+                    --replication-factor 2 \
+                    --config min.insync.replicas=2'"
     networks:
       - main-net
 
