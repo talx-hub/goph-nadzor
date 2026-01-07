@@ -2,31 +2,23 @@ package model
 
 import "time"
 
-type MessageSent struct {
-	SenderID    string
-	RecipientID string
-	Text        string
-	CreatedAt   time.Time
+type SendMessage struct {
+	SenderID    string    `json:"sender_id"`
+	RecipientID string    `json:"recipient_id"`
+	Text        string    `json:"text"`
+	CreatedAt   time.Time `json:"created_at"`
 }
 
-type UserBlocked struct {
-	UserID      string
-	BlockedByID string
-	BlockedAt   time.Time
+type BlockUser struct {
+	UserID      string    `json:"user_id"`
+	BlockedByID string    `json:"blocked_by_id"`
+	BlockedAt   time.Time `json:"blocked_at"`
 }
 
-type UserUnblocked struct {
-	UserID      string
-	UnblockedBy string
-	UnblockedAt time.Time
+type CensorWord struct {
+	Word       string    `json:"word"`
+	CensoredAt time.Time `json:"censored_at"`
 }
+type SetBlockedUsers map[string]bool
 
-type WordCensored struct {
-	Word       string
-	CensoredAt time.Time
-}
-
-type WordUncensored struct {
-	Word         string
-	UncensoredAt time.Time
-}
+type SetCensoredWords map[string]bool
