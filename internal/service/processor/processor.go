@@ -275,17 +275,10 @@ func NewCensor(cfg *config.Config, log *logger.Logger) (*goka.Processor, error) 
 		}
 
 		m := mapper.SendMessageFromProto(message)
-		messageWords := strings.Split(m.Text, " ")
-		censoredWords := make([]string, 0, len(messageWords))
-		for _, word := range messageWords {
-			if _, ok := censoredWordsSet.Words[word]; !ok {
-				censoredWords = append(censoredWords, word)
-				continue
-			}
-			censoredWords = append(
-				censoredWords, strings.Repeat("*", len([]rune(word))))
+		var censoredText = m.Text
+		for badWord := range censoredWordsSet.Words {
+			censoredText = strings.ReplaceAll(censoredText, badWord, strings.Repeat("*", len(badWord)))
 		}
-		censoredText := strings.Join(censoredWords, " ")
 		m.Text = censoredText
 
 		emit(mapper.SendMessageToProto(m))

@@ -155,7 +155,6 @@ curl -X POST http://localhost:8080/message/send \
          }'
 ```
 #### Блокировка слов 
-(если приклеены знаки препинания, то это уже другое слово :) )
 ```bash
 curl -X POST http://localhost:8080/word/censor \
      -H "Content-Type: application/json" \
@@ -170,7 +169,7 @@ curl -X POST http://localhost:8080/message/send \
      -d '{
            "sender_id": "user_1",
            "recipient_id": "user_2",
-           "text": "ты -- плохое_слово !",
+           "text": "ты -- плохое_2 и плохое_слово, а также плохое_слово2!",
            "created_at": "2026-01-07T12:00:00Z"
          }'
 ````

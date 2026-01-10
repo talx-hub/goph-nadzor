@@ -31,8 +31,6 @@ services:
     depends_on:
       kafka-0:
         condition: service_healthy
-      schema-registry:
-        condition: service_started
     command:
       - "--brokers"
       - "kafka-0:9092"
@@ -54,8 +52,6 @@ services:
         kafka-0:
           condition: service_healthy
         nadzor:
-          condition: service_started
-        schema-registry:
           condition: service_started
     command:
       - "--brokers"
