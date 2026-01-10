@@ -6,6 +6,10 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"github.com/IBM/sarama"
@@ -32,6 +36,55 @@ func main() {
 	}
 	log.Info(nil, "config loaded", slog.Any("config", cfg))
 
+	messageEmitter, err := newEmitter[*eventsv1.SendMessage](
+		cfg,
+		constant.TopicMessages,
+		func() *eventsv1.SendMessage {
+			return &eventsv1.SendMessage{}
+		},
+	)
+	if err != nil {
+		log.Error(context.Background(), "failed to create message emitter", err)
+		return
+	}
+	defer func() {
+		if err := messageEmitter.Close(); err != nil {
+			log.Error(context.Background(), "failed to close message emitter", err)
+		}
+	}()
+
+	blockUserEmitter, err := newEmitter[*eventsv1.BlockUser](
+		cfg,
+		constant.TopicUsersBlocked,
+		func() *eventsv1.BlockUser {
+			return &eventsv1.BlockUser{}
+		},
+	)
+	if err != nil {
+		log.Error(context.Background(), "failed to create ban emitter", err)
+		return
+	}
+	defer func() {
+		if err := blockUserEmitter.Close(); err != nil {
+			log.Error(context.Background(), "failed to close message emitter", err)
+		}
+	}()
+
+	wordCensorEmitter, err := newEmitter[*eventsv1.CensorWord](
+		cfg,
+		constant.TopicWordsCensored,
+		func() *eventsv1.CensorWord { return &eventsv1.CensorWord{} },
+	)
+	if err != nil {
+		log.Error(context.Background(), "failed to create ban emitter", err)
+		return
+	}
+	defer func() {
+		if err := wordCensorEmitter.Close(); err != nil {
+			log.Error(context.Background(), "failed to close message emitter", err)
+		}
+	}()
+
 	r := gin.Default()
 	r.GET("/health", func(c *gin.Context) {
 		c.JSON(200, gin.H{"status": "ok"})
@@ -56,27 +109,9 @@ func main() {
 			return
 		}
 
-		me, err := newEmitter[*eventsv1.SendMessage](
-			cfg,
-			constant.TopicMessages,
-			func() *eventsv1.SendMessage {
-				return &eventsv1.SendMessage{}
-			},
-		)
-		if err != nil {
-			log.Error(c, "failed to create message emitter", err)
-			c.JSON(500, gin.H{"status": "error"})
-			return
-		}
-		defer func() {
-			if err := me.Close(); err != nil {
-				log.Error(c, "failed to close message emitter", err)
-			}
-		}()
-
 		ctx, cancel := context.WithTimeout(c, 10*time.Second)
 		defer cancel()
-		err = me.Emit(ctx, mapper.SendMessageToProto(&msg))
+		err = messageEmitter.Emit(ctx, mapper.SendMessageToProto(&msg))
 		if err != nil {
 			log.Error(c, "failed to emit message", err)
 			c.JSON(500, gin.H{"status": "error"})
@@ -106,27 +141,9 @@ func main() {
 			return
 		}
 
-		be, err := newEmitter[*eventsv1.BlockUser](
-			cfg,
-			constant.TopicUsersBlocked,
-			func() *eventsv1.BlockUser {
-				return &eventsv1.BlockUser{}
-			},
-		)
-		if err != nil {
-			log.Error(c, "failed to create ban emitter", err)
-			c.JSON(500, gin.H{"status": "error"})
-			return
-		}
-		defer func() {
-			if err := be.Close(); err != nil {
-				log.Error(c, "failed to close message emitter", err)
-			}
-		}()
-
 		ctx, cancel := context.WithTimeout(c, 10*time.Second)
 		defer cancel()
-		err = be.Emit(ctx, mapper.BlockUserToProto(&msg))
+		err = blockUserEmitter.Emit(ctx, mapper.BlockUserToProto(&msg))
 		if err != nil {
 			log.Error(c, "failed to emit message", err)
 			c.JSON(500, gin.H{"status": "error"})
@@ -156,25 +173,9 @@ func main() {
 			return
 		}
 
-		we, err := newEmitter[*eventsv1.CensorWord](
-			cfg,
-			constant.TopicWordsCensored,
-			func() *eventsv1.CensorWord { return &eventsv1.CensorWord{} },
-		)
-		if err != nil {
-			log.Error(c, "failed to create ban emitter", err)
-			c.JSON(500, gin.H{"status": "error"})
-			return
-		}
-		defer func() {
-			if err := we.Close(); err != nil {
-				log.Error(c, "failed to close message emitter", err)
-			}
-		}()
-
 		ctx, cancel := context.WithTimeout(c, 10*time.Second)
 		defer cancel()
-		err = we.Emit(ctx, mapper.CensorWordToProto(&msg))
+		err = wordCensorEmitter.Emit(ctx, mapper.CensorWordToProto(&msg))
 		if err != nil {
 			log.Error(c, "failed to emit message", err)
 			c.JSON(500, gin.H{"status": "error"})
@@ -184,7 +185,36 @@ func main() {
 		c.JSON(200, gin.H{"status": "ok"})
 	})
 
-	r.Run(":8080")
+	srv := &http.Server{
+		Addr:    ":8080",
+		Handler: r.Handler(),
+	}
+
+	go func() {
+		if err := srv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
+			log.Error(context.Background(),
+				"server ListenAndServe() failed",
+				err,
+			)
+		}
+	}()
+
+	quit := make(chan os.Signal, 1)
+	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
+	<-quit
+	log.Info(context.Background(),
+		"shutdown server...",
+	)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	if err := srv.Shutdown(ctx); err != nil {
+		log.Error(ctx,
+			"server.Shutdown() failed",
+			err,
+		)
+	}
+	log.Info(ctx, "agent finished")
 }
 
 type Emitter[T proto.Message] struct {
