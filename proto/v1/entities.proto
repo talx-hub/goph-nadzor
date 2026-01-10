@@ -1,0 +1,12 @@
+edition = "2023";
+
+package gophnadzor.v1.entities;
+option go_package = "github.com/talx-hub/goph-nadzor/internal/gen/v1/entities;entitiesv1";
+
+message SetBlockedUsers {
+  map<string, bool> users = 1;
+}
+
+message SetCensoredWords {
+  map<string, bool> words = 1;
+}
